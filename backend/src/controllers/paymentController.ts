@@ -186,6 +186,7 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
         $set: {
           status: "active",
           accessType: "lifetime",
+          accessSource: "payment",
         },
         $setOnInsert: {
           enrolledAt: new Date(),
