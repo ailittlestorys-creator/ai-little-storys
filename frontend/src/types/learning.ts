@@ -7,6 +7,7 @@ export interface LearningLesson {
   isPreview: boolean;
   isLocked: boolean;
   prompts: string[];
+  links: { title: string; url: string }[];
 }
 
 export interface LearningModule {

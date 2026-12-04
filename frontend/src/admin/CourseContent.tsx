@@ -5,6 +5,7 @@ import { Pencil, X, Save, Plus, Trash2 } from "lucide-react";
 
 import api from "../services/api";
 import { uploadVideo } from "../services/cloudinary";
+import LessonLinksEditor from "./LessonLinksEditor";
 
 interface Module {
   _id: string;
@@ -20,6 +21,7 @@ interface Lesson {
   order: number;
   isPreview: boolean;
   prompts: string[];
+  links?: { title: string; url: string }[];
 }
 
 function CourseContent() {
@@ -544,6 +546,7 @@ function CourseContent() {
                     </p>
 
                     <p>{lesson.prompts?.length || 0} related prompts</p>
+                    <LessonLinksEditor lessonId={lesson._id} initialLinks={lesson.links || []} />
                   </div>
 
                   <div className="lesson-actions">

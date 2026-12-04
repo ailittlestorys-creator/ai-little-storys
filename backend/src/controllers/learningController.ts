@@ -52,7 +52,7 @@ export const getLearningCourse = async (
           moduleId: module._id,
           courseId: course._id,
         })
-          .select("title description duration order isPreview prompts")
+          .select("title description duration order isPreview prompts links")
           .sort({ order: 1 })
           .lean();
 
@@ -75,6 +75,7 @@ export const getLearningCourse = async (
 
               // Never send paid lesson prompts to non-enrolled students.
               prompts: isLocked ? [] : lesson.prompts || [],
+              links: lesson.links || [],
             };
           }),
         };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Users, LayoutDashboard, PlusCircle } from "lucide-react";
+import { BookOpen, Users, LayoutDashboard, PlusCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import api from "../services/api";
@@ -50,6 +50,11 @@ function AdminDashboard() {
         <Link to="/admin/students">
           <Users size={18} />
           Students
+        </Link>
+
+        <Link to="/admin/course-access">
+          <ShieldCheck size={18} />
+          Course Access
         </Link>
       </aside>
 

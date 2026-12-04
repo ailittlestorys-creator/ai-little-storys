@@ -7,10 +7,11 @@ import Lesson from "../models/Lesson.js";
 import Enrollment from "../models/Enrollment.js";
 import cloudinary from "../config/cloudinary.js";
 
-const promptsSchema = z
-  .array(z.string().trim().min(1).max(10000))
-  .max(30)
-  .default([]);
+const promptsSchema = z.array(z.string().trim().min(1).max(10000)).max(30).default([]);
+const linksSchema = z.array(z.object({
+  title: z.string().trim().min(1).max(100),
+  url: z.string().trim().url().max(2048).refine((value) => ["http:", "https:"].includes(new URL(value).protocol), "Only HTTP/HTTPS links are allowed"),
+})).max(20).default([]);
 
 const lessonSchema = z.object({
   title: z.string().trim().min(2).max(150),
@@ -19,6 +20,7 @@ const lessonSchema = z.object({
   order: z.number().int().min(1),
   isPreview: z.boolean().default(false),
   prompts: promptsSchema,
+  links: linksSchema,
 });
 
 // CREATE LESSON
@@ -85,6 +87,7 @@ export const createLesson = async (
         order: lesson.order,
         isPreview: lesson.isPreview,
         prompts: lesson.prompts,
+        links: lesson.links,
       },
     });
   } catch (error: any) {
@@ -248,6 +251,7 @@ export const updateLesson = async (
         order: z.number().int().min(1).optional(),
         isPreview: z.boolean().optional(),
         prompts: promptsSchema.optional(),
+        links: linksSchema.optional(),
       })
       .strict();
 
@@ -304,6 +308,7 @@ export const updateLesson = async (
         order: lesson.order,
         isPreview: lesson.isPreview,
         prompts: lesson.prompts,
+        links: lesson.links,
       },
     });
   } catch (error: any) {

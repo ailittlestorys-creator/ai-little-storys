@@ -213,7 +213,7 @@ export const getDashboardStats = async (
     const [totalCourses, totalStudents, totalPurchases] = await Promise.all([
       Course.countDocuments(),
       User.countDocuments({ role: "student" }),
-      Enrollment.countDocuments({ status: "active" }),
+      Enrollment.countDocuments({ status: "active", accessSource: { $ne: "admin" } }),
     ]);
 
     res.status(200).json({
@@ -241,7 +241,9 @@ export const getStudentEmailLists = async (
 ): Promise<void> => {
   try {
     // Students who have ever purchased at least one course
-    const purchasedUserIds = await Enrollment.distinct("userId");
+    const purchasedUserIds = await Enrollment.distinct("userId", {
+      $or: [{ accessSource: "payment" }, { accessSource: { $exists: false } }],
+    });
 
     const [purchasedStudents, notPurchasedStudents] = await Promise.all([
       User.find({

@@ -115,6 +115,7 @@ export const handleRazorpayWebhook = async (req: Request, res: Response) => {
           $set: {
             status: "active",
             accessType: "lifetime",
+            accessSource: "payment",
           },
           $setOnInsert: {
             enrolledAt: new Date(),

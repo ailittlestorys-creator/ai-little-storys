@@ -496,3 +496,19 @@
     font-size: 12px;
   }
 }
+
+.lesson-resource-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: 8px;
+  color: #2563eb;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.lesson-resource-link:hover { background: rgba(37, 99, 235, 0.06); }
+.lesson-links-editor h3 { display: flex; align-items: center; gap: 8px; }
+.lesson-links-editor p { color: #64748b; font-size: 13px; }
+.lesson-links-editor input { min-width: 0; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #dbe2ea; border-radius: 7px; }

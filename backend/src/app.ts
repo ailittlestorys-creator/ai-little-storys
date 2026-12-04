@@ -20,15 +20,32 @@ const app = express();
 app.use(helmet());
 
 // 2. CORS
-
 const allowedOrigins = [
   "http://localhost:5173",
   "https://ai-little-storys.vercel.app",
 ];
 
+// Allow only this project's Vercel-generated preview domains, not arbitrary origins.
+const isProjectPreviewOrigin = (origin: string) =>
+  /^https:\/\/ai-little-storys-git-[a-z0-9-]+-ai-little-storys\.vercel\.app$/.test(
+    origin,
+  );
+
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      // Requests without an Origin header (for example, server-to-server health checks)
+      // are not browser CORS requests and should continue normally.
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        isProjectPreviewOrigin(origin)
+      ) {
+        callback(null, true);
+      } else {
+        callback(new Error("Origin is not allowed by CORS"));
+      }
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
