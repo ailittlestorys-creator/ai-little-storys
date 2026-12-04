@@ -7,6 +7,7 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import AdminStudents from "./admin/AdminStudents";
+import AdminCourseAccess from "./admin/AdminCourseAccess";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -60,6 +61,7 @@ function App() {
             <Route path="/admin/courses/:id/edit" element={<AddCourse />} />
 
             <Route path="/admin/students" element={<AdminStudents />} />
+            <Route path="/admin/course-access" element={<AdminCourseAccess />} />
 
             <Route
               path="/admin/courses/:id/content"
