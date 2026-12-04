@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  ExternalLink,
   BookOpen,
   CheckCircle,
   ChevronLeft,
@@ -224,6 +225,26 @@ export default function LearningPage() {
                   Next
                   <ChevronRight size={18} />
                 </button>
+              </div>
+            </section>
+          )}
+
+          {selectedLesson && selectedLesson.links && selectedLesson.links.length > 0 && (
+            <section className="related-prompts-section lesson-resources-section">
+              <div className="related-prompts-heading">
+                <div>
+                  <h2><ExternalLink size={21} /> Useful Links / Resources</h2>
+                  <p>Additional resources related to this video lesson.</p>
+                </div>
+                <span className="prompt-count">{selectedLesson.links.length} Links</span>
+              </div>
+              <div className="related-prompts-list">
+                {selectedLesson.links.map((link, index) => (
+                  <a key={index} href={link.url} target="_blank" rel="noopener noreferrer" className="lesson-resource-link">
+                    <ExternalLink size={16} />
+                    <span>{link.title}</span>
+                  </a>
+                ))}
               </div>
             </section>
           )}
