@@ -6,7 +6,7 @@ import User from "../models/User.js";
 import Enrollment from "../models/Enrollment.js";
 
 const accessSchema = z.object({
-  userId: z.string().refine(mongoose.isValidObjectId),
+  userId: z.string().refine((value) => mongoose.isValidObjectId(value)),
   courseId: z.string().refine(mongoose.isValidObjectId),
 });
 
