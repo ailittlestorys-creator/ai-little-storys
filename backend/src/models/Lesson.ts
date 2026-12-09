@@ -10,7 +10,8 @@ export interface ILesson extends Document {
   moduleId: mongoose.Types.ObjectId;
   title: string;
   description: string;
-  videoPublicId: string;
+  videoPublicId?: string;
+  videoUrl?: string;
   duration: number;
   order: number;
   isPreview: boolean;
@@ -32,7 +33,8 @@ const lessonSchema = new Schema<ILesson>(
     moduleId: { type: Schema.Types.ObjectId, ref: "Module", required: true },
     title: { type: String, required: true, trim: true },
     description: { type: String, default: "" },
-    videoPublicId: { type: String, required: true },
+    videoPublicId: { type: String },
+    videoUrl: { type: String, trim: true },
     duration: { type: Number, default: 0, min: 0 },
     order: { type: Number, required: true, min: 1 },
     isPreview: { type: Boolean, default: false },

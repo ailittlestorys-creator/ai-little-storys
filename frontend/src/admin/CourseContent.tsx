@@ -21,6 +21,7 @@ interface Lesson {
   order: number;
   isPreview: boolean;
   prompts: string[];
+  videoUrl?: string;
   links?: { title: string; url: string }[];
 }
 
@@ -37,6 +38,7 @@ function CourseContent() {
   const [lessonTitle, setLessonTitle] = useState("");
   const [description, setDescription] = useState("");
   const [video, setVideo] = useState<File | null>(null);
+  const [videoUrl, setVideoUrl] = useState("");
   const [isPreview, setIsPreview] = useState(false);
 
   // ADD LESSON PROMPTS
@@ -49,6 +51,7 @@ function CourseContent() {
   const [editingLesson, setEditingLesson] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editVideoUrl, setEditVideoUrl] = useState("");
   const [editOrder, setEditOrder] = useState(1);
   const [editPreview, setEditPreview] = useState(false);
   const [editPrompts, setEditPrompts] = useState<string[]>([]);
@@ -155,8 +158,8 @@ function CourseContent() {
   const addLesson = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!courseId || !selectedModule || !video) {
-      toast.error("Select a module and video");
+    if (!courseId || !selectedModule || (!video && !videoUrl.trim())) {
+      toast.error("Select a module and provide a video file or video URL");
       return;
     }
 
@@ -171,14 +174,15 @@ function CourseContent() {
       setUploading(true);
       setProgress(0);
 
-      const uploaded = await uploadVideo(video, setProgress);
+      const uploaded = !videoUrl.trim() && video ? await uploadVideo(video, setProgress) : null;
 
       await api.post(
         `/content/courses/${courseId}/modules/${selectedModule}/lessons`,
         {
           title: lessonTitle,
           description,
-          videoPublicId: uploaded.public_id,
+          ...(uploaded ? { videoPublicId: uploaded.public_id } : {}),
+          ...(videoUrl.trim() ? { videoUrl: videoUrl.trim() } : {}),
           order: lessons.length + 1,
           isPreview,
           prompts,
@@ -190,6 +194,7 @@ function CourseContent() {
       setLessonTitle("");
       setDescription("");
       setVideo(null);
+      setVideoUrl("");
       setIsPreview(false);
       setNewPrompts([""]);
       setProgress(0);
@@ -211,6 +216,7 @@ function CourseContent() {
     setEditingLesson(lesson._id);
     setEditTitle(lesson.title);
     setEditDescription(lesson.description || "");
+    setEditVideoUrl(lesson.videoUrl || "");
     setEditOrder(lesson.order);
     setEditPreview(lesson.isPreview);
     setEditPrompts(lesson.prompts || []);
@@ -221,6 +227,7 @@ function CourseContent() {
     setEditingLesson(null);
     setEditTitle("");
     setEditDescription("");
+    setEditVideoUrl("");
     setEditOrder(1);
     setEditPreview(false);
     setEditPrompts([]);
@@ -250,6 +257,7 @@ function CourseContent() {
       await api.put(`/content/lessons/${editingLesson}`, {
         title: editTitle.trim(),
         description: editDescription.trim(),
+        ...(editVideoUrl.trim() ? { videoUrl: editVideoUrl.trim() } : {}),
         order: editOrder,
         isPreview: editPreview,
         prompts,
@@ -397,13 +405,19 @@ function CourseContent() {
               </button>
             </div>
 
-            <label>Choose Video</label>
+            <label>Video URL (new Cloudinary account)</label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://res.cloudinary.com/.../video/upload/...mp4"
+            />
 
+            <p>Or upload a video using the existing Cloudinary account:</p>
             <input
               type="file"
               accept="video/*"
               onChange={(e) => setVideo(e.target.files?.[0] || null)}
-              required
             />
 
             <label className="publish-option">
@@ -450,6 +464,14 @@ function CourseContent() {
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
                     rows={3}
+                  />
+
+                  <label>Video URL (optional, use your new Cloudinary account)</label>
+                  <input
+                    type="url"
+                    value={editVideoUrl}
+                    onChange={(e) => setEditVideoUrl(e.target.value)}
+                    placeholder="https://res.cloudinary.com/.../video/upload/...mp4"
                   />
 
                   <label>Lesson Order</label>
