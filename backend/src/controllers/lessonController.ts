@@ -16,11 +16,15 @@ const linksSchema = z.array(z.object({
 const lessonSchema = z.object({
   title: z.string().trim().min(2).max(150),
   description: z.string().max(2000).default(""),
-  videoPublicId: z.string().startsWith("course-platform/lessons/"),
+  videoPublicId: z.string().startsWith("course-platform/lessons/").optional(),
+  videoUrl: z.string().trim().url().refine((value) => new URL(value).protocol === "https:", "Video URL must use HTTPS").optional(),
   order: z.number().int().min(1),
   isPreview: z.boolean().default(false),
   prompts: promptsSchema,
   links: linksSchema,
+}).refine((data) => Boolean(data.videoPublicId || data.videoUrl), {
+  message: "Provide a video URL or upload a video",
+  path: ["videoUrl"],
 });
 
 // CREATE LESSON
@@ -55,25 +59,27 @@ export const createLesson = async (
       return;
     }
 
-    // Verify uploaded video exists in Cloudinary
-    const video = await cloudinary.api.resource(result.data.videoPublicId, {
-      resource_type: "video",
-      type: "authenticated",
-    });
-
-    if (video.resource_type !== "video") {
-      res.status(400).json({
-        success: false,
-        message: "Invalid video asset",
+    // Verify legacy uploads in the original Cloudinary account. Direct HTTPS URLs
+    // can point to videos already hosted in another Cloudinary account.
+    let videoDuration = 0;
+    if (result.data.videoPublicId) {
+      const video = await cloudinary.api.resource(result.data.videoPublicId, {
+        resource_type: "video",
+        type: "authenticated",
       });
-      return;
+
+      if (video.resource_type !== "video") {
+        res.status(400).json({ success: false, message: "Invalid video asset" });
+        return;
+      }
+      videoDuration = Math.ceil(video.duration || 0);
     }
 
     const lesson = await Lesson.create({
       courseId: course._id,
       moduleId: module._id,
       ...result.data,
-      duration: Math.ceil(video.duration || 0),
+      duration: videoDuration,
     });
 
     res.status(201).json({
@@ -125,7 +131,7 @@ export const getModuleLessons = async (
     const lessons = await Lesson.find({
       moduleId: module._id,
     })
-      .select("-videoPublicId")
+      .select("-videoPublicId videoUrl")
       .sort({ order: 1 });
 
     res.status(200).json({
@@ -158,10 +164,14 @@ export const deleteLesson = async (
       return;
     }
 
-    await cloudinary.uploader.destroy(lesson.videoPublicId, {
-      resource_type: "video",
-      type: "authenticated",
-    });
+    // Direct video URLs are hosted externally; only delete legacy assets
+    // that belong to this application's original Cloudinary account.
+    if (lesson.videoPublicId) {
+      await cloudinary.uploader.destroy(lesson.videoPublicId, {
+        resource_type: "video",
+        type: "authenticated",
+      });
+    }
 
     await lesson.deleteOne();
 
@@ -211,13 +221,20 @@ export const playLesson = async (
       }
     }
 
-    const videoUrl = cloudinary.url(lesson.videoPublicId, {
-      resource_type: "video",
-      type: "authenticated",
-      secure: true,
-      sign_url: true,
-      format: "mp4",
-    });
+    const videoUrl = lesson.videoUrl || (lesson.videoPublicId
+      ? cloudinary.url(lesson.videoPublicId, {
+          resource_type: "video",
+          type: "authenticated",
+          secure: true,
+          sign_url: true,
+          format: "mp4",
+        })
+      : "");
+
+    if (!videoUrl) {
+      res.status(404).json({ success: false, message: "Video URL is not configured" });
+      return;
+    }
 
     res.setHeader("Cache-Control", "private, no-store");
 
@@ -251,6 +268,7 @@ export const updateLesson = async (
         order: z.number().int().min(1).optional(),
         isPreview: z.boolean().optional(),
         prompts: promptsSchema.optional(),
+        videoUrl: z.string().trim().url().refine((value) => new URL(value).protocol === "https:", "Video URL must use HTTPS").optional(),
         links: linksSchema.optional(),
       })
       .strict();
