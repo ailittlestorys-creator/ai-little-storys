@@ -174,7 +174,7 @@ function CourseContent() {
       setUploading(true);
       setProgress(0);
 
-      const uploaded = video ? await uploadVideo(video, setProgress) : null;
+      const uploaded = !videoUrl.trim() && video ? await uploadVideo(video, setProgress) : null;
 
       await api.post(
         `/content/courses/${courseId}/modules/${selectedModule}/lessons`,
