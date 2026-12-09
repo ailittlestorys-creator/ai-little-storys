@@ -131,7 +131,7 @@ export const getModuleLessons = async (
     const lessons = await Lesson.find({
       moduleId: module._id,
     })
-      .select("-videoPublicId videoUrl")
+      .select("-videoPublicId")
       .sort({ order: 1 });
 
     res.status(200).json({
